@@ -6,6 +6,10 @@ struct DewPointAppView: View {
     @State private var showsLocations = false
     @Environment(\.scenePhase) private var scenePhase
     @State private var temperatureUnitSymbol = UnitTemperature(forLocale: .autoupdatingCurrent, usage: .weather).symbol
+    #if os(iOS) || os(macOS)
+    // Read once at launch, before a first-time user can save a location.
+    @State private var hadLocationsAtLaunch = !DewPointStore().loadLocations().isEmpty
+    #endif
 
     var body: some View {
         Group {
@@ -51,6 +55,9 @@ struct DewPointAppView: View {
         // Temperature labels are preformatted strings. Recreate their views
         // only when the system unit changes; the view model keeps the selected location.
         .id(temperatureUnitSymbol)
+        #if os(iOS) || os(macOS)
+        .modifier(WhatsNewPresentation(isExistingUser: hadLocationsAtLaunch))
+        #endif
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 updateTemperaturePreference()
@@ -108,6 +115,9 @@ struct DewPointIOSPagesView: View {
                     .navigationSubtitle(displayedLocation?.mode == .current ? Text("Current Location") : Text(""))
                     .toolbarTitleDisplayMode(usesSidebar ? .inlineLarge : .inline)
                     .toolbar {
+                        #if DEBUG
+                        ToolbarItem(placement: .topBarTrailing) { WhatsNewDebugButton() }
+                        #endif
                         if displayedLocation?.mode == .current {
                             ToolbarItem(placement: .topBarTrailing) {
                                 Button {

@@ -100,6 +100,9 @@ private struct DewPointSplitView: View {
                 .navigationTitle(viewModel.configuredLocation?.compactDisplayName ?? "JustDew")
                 .navigationSubtitle(viewModel.configuredLocation?.mode == .current ? Text("Current Location") : Text(""))
                 .toolbar {
+                    #if DEBUG
+                    ToolbarItem(placement: .primaryAction) { WhatsNewDebugButton() }
+                    #endif
                     ToolbarItem(placement: .primaryAction) {
                         Button {
                             viewModel.toggleCurrentLocationPin()

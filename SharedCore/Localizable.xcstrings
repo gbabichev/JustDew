@@ -9017,6 +9017,416 @@
           }
         }
       }
+    },
+    "What's New in JustDew" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu in JustDew"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedades de JustDew"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés de JustDew"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidades do JustDew"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что нового в JustDew"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JustDew 新功能"
+          }
+        }
+      }
+    },
+    "Put Weather First" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wetter nach vorne"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon el tiempo primero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La météo en premier"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coloque o tempo primeiro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погода на первом месте"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天气优先显示"
+          }
+        }
+      }
+    },
+    "Drag a weather or dew point card onto the other to swap them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehe die Wetter- oder Taupunktkarte auf die andere, um sie zu tauschen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra la tarjeta del tiempo o la del punto de rocío sobre la otra para intercambiarlas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites glisser la carte météo ou point de rosée sur l’autre pour les intervertir."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arraste o cartão do tempo ou do ponto de orvalho para cima do outro para trocá-los."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетащите карточку погоды или точки росы на другую, чтобы поменять их местами."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将天气卡片或露点卡片拖到另一张上即可交换位置。"
+          }
+        }
+      }
+    },
+    "Touch and hold a weather or dew point card, then drag it onto the other to swap them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte die Wetter- oder Taupunktkarte gedrückt und ziehe sie auf die andere, um sie zu tauschen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsada la tarjeta del tiempo o la del punto de rocío y arrástrala sobre la otra para intercambiarlas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez et maintenez la carte météo ou point de rosée, puis faites-la glisser sur l’autre pour les intervertir."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque e mantenha o cartão do tempo ou do ponto de orvalho e arraste-o para cima do outro para trocá-los."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите и удерживайте карточку погоды или точки росы, затем перетащите её на другую, чтобы поменять их местами."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住天气卡片或露点卡片，然后拖到另一张上即可交换位置。"
+          }
+        }
+      }
+    },
+    "Widgets Your Way" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets, wie du willst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets a tu manera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des widgets à votre façon"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets do seu jeito"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виджеты на ваш вкус"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小组件随你定"
+          }
+        }
+      }
+    },
+    "Turn on Weather First when editing the Dew Point + Weather widget." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviere „Wetter zuerst“ beim Bearbeiten des Widgets „Taupunkt und Wetter“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa «Tiempo primero» al editar el widget «Rocío y tiempo»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez « Météo en premier » en modifiant le widget « Rosée et météo »."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative “Tempo primeiro” ao editar o widget “Orvalho e tempo”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите «Сначала погода» при редактировании виджета «Точка росы и погода»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑“露点与天气”小组件时开启“天气优先”。"
+          }
+        }
+      }
+    },
+    "Turn on Weather First in the Dew Point + Weather widget, or add the new Weather + Dew Point Lock Screen widget." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviere „Wetter zuerst“ im Widget „Taupunkt und Wetter“ oder füge das neue Sperrbildschirm-Widget „Wetter und Taupunkt“ hinzu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa «Tiempo primero» en el widget «Rocío y tiempo» o añade el nuevo widget «Tiempo y rocío» a la pantalla de bloqueo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez « Météo en premier » dans le widget « Rosée et météo », ou ajoutez le nouveau widget « Météo et rosée » à l’écran verrouillé."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative “Tempo primeiro” no widget “Orvalho e tempo” ou adicione o novo widget “Tempo e orvalho” à Tela Bloqueada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите «Сначала погода» в виджете «Точка росы и погода» или добавьте новый виджет «Погода и точка росы» на экран блокировки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“露点与天气”小组件中开启“天气优先”，或添加新的“天气与露点”锁定屏幕小组件。"
+          }
+        }
+      }
+    },
+    "Truer Daily Forecasts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ehrlichere Tagesprognosen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronósticos diarios más fieles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des prévisions quotidiennes plus justes"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previsões diárias mais fiéis"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Более точный прогноз на день"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更贴近实际的每日预报"
+          }
+        }
+      }
+    },
+    "Each day now reflects 7 AM to 9 PM, so an overnight shower no longer marks the whole day as rain." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Tag zeigt jetzt die Zeit von 7 bis 21 Uhr, sodass ein nächtlicher Schauer nicht mehr den ganzen Tag als Regentag markiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada día refleja ahora de 7:00 a 21:00, así que un chubasco nocturno ya no marca todo el día como lluvioso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque jour reflète désormais la période de 7 h à 21 h : une averse nocturne n’indique plus de pluie pour toute la journée."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada dia agora reflete o período das 7h às 21h, então uma pancada de chuva de madrugada não marca mais o dia inteiro como chuvoso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Теперь прогноз на день учитывает время с 7:00 до 21:00, поэтому ночной дождь больше не делает весь день дождливым."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日预报现在反映早 7 点到晚 9 点的天气，夜间阵雨不会再让全天显示为雨天。"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

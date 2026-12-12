@@ -26,6 +26,9 @@ struct MacDewPointAppView: View {
             .navigationTitle(viewModel.configuredLocation?.compactDisplayName ?? "JustDew")
             .navigationSubtitle(viewModel.configuredLocation?.mode == .current ? Text("Current Location") : Text(""))
             .toolbar {
+                #if DEBUG
+                ToolbarItem(placement: .automatic) { WhatsNewDebugButton() }
+                #endif
                 if !viewModel.savedLocations.isEmpty {
                     ToolbarSpacer(.flexible, placement: .automatic)
                     ToolbarItemGroup(placement: .automatic) {
