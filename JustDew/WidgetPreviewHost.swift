@@ -66,4 +66,22 @@ struct CombinedWidgetPreviewHost: PreviewProvider {
     }
 }
 
+struct WeatherFirstWidgetPreviewHost: PreviewProvider {
+    static var previews: some View {
+        var entry = DewPointWidgetEntry.previewReading
+        entry.weatherFirst = true
+        return Group {
+            WidgetPreviewTile(width: 62, height: 62) {
+                CombinedWeatherWidgetEntryView(entry: entry, family: .accessoryCircular)
+            }.previewDisplayName("Lock Screen Circular")
+            WidgetPreviewTile(width: 160, height: 60) {
+                CombinedWeatherWidgetEntryView(entry: entry, family: .accessoryRectangular)
+            }.previewDisplayName("Lock Screen Rectangular")
+            WidgetPreviewTile(width: 260, height: 26) {
+                CombinedWeatherWidgetEntryView(entry: entry, family: .accessoryInline)
+            }.previewDisplayName("Lock Screen Inline")
+        }
+    }
+}
+
 #endif

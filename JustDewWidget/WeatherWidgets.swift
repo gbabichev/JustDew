@@ -10,7 +10,8 @@ struct WeatherLocationProvider<Options: WeatherLocationWidgetOptions>: AppIntent
     func snapshot(for configuration: Options, in context: Context) async -> DewPointWidgetEntry {
         if context.isPreview {
             return DewPointWidgetEntry(date: .now, reading: DewPointWidgetLoader.sampleReading,
-                                       message: nil, alwaysDark: configuration.alwaysDark)
+                                       message: nil, alwaysDark: configuration.alwaysDark,
+                                       weatherFirst: configuration.weatherFirst)
         }
         return await entry(for: configuration, in: context)
     }
@@ -23,6 +24,12 @@ struct WeatherLocationProvider<Options: WeatherLocationWidgetOptions>: AppIntent
     }
 
     private func entry(for configuration: Options, in context: Context) async -> DewPointWidgetEntry {
+        var entry = await loadEntry(for: configuration, in: context)
+        entry.weatherFirst = configuration.weatherFirst
+        return entry
+    }
+
+    private func loadEntry(for configuration: Options, in context: Context) async -> DewPointWidgetEntry {
         let usesCurrentLocation: Bool
         switch context.family {
         case .accessoryCircular, .accessoryRectangular, .accessoryInline:
@@ -99,3 +106,19 @@ struct SavedLocationCombinedWeatherWidget: Widget {
         .contentMarginsDisabled()
     }
 }
+
+#if os(iOS)
+/// The combined Lock Screen sizes again, with weather ahead of dew point.
+struct WeatherFirstLockScreenWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "JustDewWeatherFirstLockScreenWidget", intent: WeatherFirstWidgetIntent.self,
+                               provider: WeatherLocationProvider<WeatherFirstWidgetIntent>()) { entry in
+            CombinedWeatherWidgetEntryView(entry: entry)
+        }
+        .configurationDisplayName("Weather + Dew Point")
+        .description("Weather and dew point for your current location.")
+        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
+        .contentMarginsDisabled()
+    }
+}
+#endif

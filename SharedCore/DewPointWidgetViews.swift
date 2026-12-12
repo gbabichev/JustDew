@@ -8,6 +8,7 @@ struct DewPointWidgetEntry: TimelineEntry {
     let reading: DewPointReading?
     let message: String?
     var alwaysDark: Bool = false
+    var weatherFirst: Bool = false
 }
 
 extension DewPointWidgetEntry {
@@ -854,7 +855,15 @@ struct WidgetDayRangeText: View {
     }
 }
 
+extension EnvironmentValues {
+    @Entry var widgetWeatherFirst = false
+}
+
 extension DayTimelineMetric {
+    static func widgetOrder(weatherFirst: Bool) -> [DayTimelineMetric] {
+        weatherFirst ? [.temperature, .dewPoint] : [.dewPoint, .temperature]
+    }
+
     var widgetTitle: LocalizedStringKey { self == .dewPoint ? "Dew Point" : "Weather" }
     var widgetSymbol: String { self == .dewPoint ? "drop.degreesign.fill" : "thermometer.medium" }
     var widgetGradientColors: [Color] {

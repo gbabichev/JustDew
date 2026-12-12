@@ -60,6 +60,11 @@ struct DewPointWidgetIntent: WeatherLocationWidgetOptions {
 protocol WeatherLocationWidgetOptions: WidgetConfigurationIntent {
     var location: DewPointLocationEntity? { get }
     var alwaysDark: Bool { get }
+    var weatherFirst: Bool { get }
+}
+
+extension WeatherLocationWidgetOptions {
+    var weatherFirst: Bool { false }
 }
 
 struct WeatherWidgetIntent: WeatherLocationWidgetOptions {
@@ -91,13 +96,27 @@ struct CombinedWeatherWidgetIntent: WeatherLocationWidgetOptions {
     @Parameter(title: "Location")
     var location: DewPointLocationEntity?
 
+    @Parameter(title: "Weather First", default: false)
+    var weatherFirst: Bool
+
     @Parameter(title: "Always Dark", default: false)
     var alwaysDark: Bool
 
     static var parameterSummary: some ParameterSummary {
         Summary {
             \.$location
+            \.$weatherFirst
             \.$alwaysDark
         }
     }
+}
+
+/// Lock Screen widget with a fixed weather-first order, so there is nothing to configure.
+struct WeatherFirstWidgetIntent: WeatherLocationWidgetOptions {
+    static let title: LocalizedStringResource = "Weather + Dew Point"
+    static let isDiscoverable = false
+
+    var location: DewPointLocationEntity? { nil }
+    var alwaysDark: Bool { false }
+    var weatherFirst: Bool { true }
 }

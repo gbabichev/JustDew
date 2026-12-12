@@ -17,11 +17,13 @@ private struct GalleryWidget: View {
     let family: WidgetFamily
 
     var body: some View {
-        if kind == "Combo" {
-            CombinedWeatherWidgetEntryView(entry: entry, family: family)
+        if kind.hasPrefix("Combo") {
+            var ordered = entry
+            ordered.weatherFirst = kind == "Combo · Weather First"
+            return AnyView(CombinedWeatherWidgetEntryView(entry: ordered, family: family))
         } else {
-            JustDewWidgetEntryView(entry: entry, family: family,
-                                  metric: kind == "Dew Point" ? .dewPoint : .temperature)
+            return AnyView(JustDewWidgetEntryView(entry: entry, family: family,
+                                                  metric: kind == "Dew Point" ? .dewPoint : .temperature))
         }
     }
 }
@@ -47,7 +49,7 @@ private struct WidgetLayoutGallery {
             .init(name: "Extra Large · wide", width: 540, height: 260, family: .systemExtraLarge),
             .init(name: "Extra Large · portrait", width: 320, height: 500, family: .systemExtraLargePortrait)
         ]
-        let kinds = ["Dew Point", "Weather", "Combo"]
+        let kinds = ["Dew Point", "Weather", "Combo", "Combo · Weather First"]
         let fixtures = ["Typical", "Cold / long name", "Hot / dark"]
         var html = """
         <!doctype html><html lang="en"><meta charset="utf-8">

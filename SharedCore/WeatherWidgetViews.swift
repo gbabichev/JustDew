@@ -15,6 +15,7 @@ struct WidgetForecastRows: View {
     var dayLimit = 7
     var roomy = false
     @ScaledMetric(relativeTo: .subheadline) private var roomyDayWidth: CGFloat = 48
+    @Environment(\.widgetWeatherFirst) private var weatherFirst
 
     var body: some View {
         let forecast = WeatherDashboardForecast(reading: reading, referenceDate: reading.observedAt)
@@ -32,8 +33,9 @@ struct WidgetForecastRows: View {
             if combined && !days.isEmpty {
                 HStack(spacing: 6) {
                     Text("Day").frame(width: (roomy ? roomyDayWidth : 36) + 22, alignment: .leading)
-                    Text("Dew Point").frame(maxWidth: .infinity)
-                    Text("Weather").frame(maxWidth: .infinity)
+                    ForEach(DayTimelineMetric.widgetOrder(weatherFirst: weatherFirst), id: \.self) { column in
+                        Text(column.widgetTitle).frame(maxWidth: .infinity)
+                    }
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(primaryColor)
@@ -69,20 +71,14 @@ struct WidgetForecastRows: View {
                                 .frame(width: 16, height: 12)
                                 .accessibilityLabel(weather.localizedCondition)
                         }
-                        if combined || metric == .dewPoint {
-                            WidgetForecastRange(low: day.lowDewPointCelsius, high: day.highDewPointCelsius,
-                                                scale: dewPointScale, metric: .dewPoint,
-                                                primaryColor: primaryColor, secondaryColor: secondaryColor, usesColor: usesColor,
-                                                roomy: roomy)
-                        }
-                        if combined || metric == .temperature {
-                            HStack(spacing: 3) {
-                                WidgetForecastRange(low: day.weather?.lowTemperatureCelsius,
-                                                    high: day.weather?.highTemperatureCelsius,
-                                                    scale: temperatureScale, metric: .temperature,
-                                                    primaryColor: primaryColor, secondaryColor: secondaryColor, usesColor: usesColor,
-                                                    roomy: roomy)
-                            }
+                        ForEach(combined ? DayTimelineMetric.widgetOrder(weatherFirst: weatherFirst) : [metric],
+                                id: \.self) { column in
+                            WidgetForecastRange(
+                                low: column == .dewPoint ? day.lowDewPointCelsius : day.weather?.lowTemperatureCelsius,
+                                high: column == .dewPoint ? day.highDewPointCelsius : day.weather?.highTemperatureCelsius,
+                                scale: column == .dewPoint ? dewPointScale : temperatureScale, metric: column,
+                                primaryColor: primaryColor, secondaryColor: secondaryColor, usesColor: usesColor,
+                                roomy: roomy)
                         }
                     }
                 }
@@ -203,6 +199,7 @@ struct CombinedWeatherWidgetEntryView: View {
             }
         }
         .environment(\.colorScheme, entry.alwaysDark ? .dark : colorScheme)
+        .environment(\.widgetWeatherFirst, entry.weatherFirst)
     }
 
     private var isAccessory: Bool {
@@ -281,13 +278,14 @@ private struct CombinedStackedWidgetContent: View {
     var dayLimit = 7
     var includesToday = false
     var roomy = false
+    @Environment(\.widgetWeatherFirst) private var weatherFirst
 
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 2 : 6) {
-            CombinedStackedWidgetMetric(reading: reading, metric: .dewPoint,
-                                        usesColor: usesColor, showsTimelineValues: showsTimelineValues, compact: compact)
-            CombinedStackedWidgetMetric(reading: reading, metric: .temperature,
-                                        usesColor: usesColor, showsTimelineValues: showsTimelineValues, compact: compact)
+            ForEach(DayTimelineMetric.widgetOrder(weatherFirst: weatherFirst), id: \.self) { metric in
+                CombinedStackedWidgetMetric(reading: reading, metric: metric,
+                                            usesColor: usesColor, showsTimelineValues: showsTimelineValues, compact: compact)
+            }
             Divider()
             WidgetForecastRows(reading: reading, primaryColor: .primary,
                                secondaryColor: .secondary, usesColor: usesColor, combined: true,
@@ -348,14 +346,15 @@ private struct CombinedStandardWidgetContent: View {
     let reading: DewPointReading
     let usesColor: Bool
     let tightSpacing: Bool
+    @Environment(\.widgetWeatherFirst) private var weatherFirst
 
     var body: some View {
         VStack(alignment: .leading, spacing: tightSpacing ? 2 : 5) {
             HStack(alignment: .top, spacing: 18) {
-                CombinedWidgetMetric(reading: reading, metric: .dewPoint,
-                                     usesColor: usesColor, showsTimelineValues: false, tightSpacing: tightSpacing)
-                CombinedWidgetMetric(reading: reading, metric: .temperature,
-                                     usesColor: usesColor, showsTimelineValues: false, tightSpacing: tightSpacing)
+                ForEach(DayTimelineMetric.widgetOrder(weatherFirst: weatherFirst), id: \.self) { metric in
+                    CombinedWidgetMetric(reading: reading, metric: metric,
+                                         usesColor: usesColor, showsTimelineValues: false, tightSpacing: tightSpacing)
+                }
             }
             if !tightSpacing {
                 Text("Humidity \(DewPointFormatters.percent(reading.humidity))")
@@ -372,14 +371,14 @@ private struct CombinedSmallWidgetContent: View {
     let usesColor: Bool
     let tightSpacing: Bool
     var minimal = false
+    @Environment(\.widgetWeatherFirst) private var weatherFirst
 
     var body: some View {
         VStack(alignment: .leading, spacing: tightSpacing ? 6 : 8) {
-            CombinedSmallWidgetRow(reading: reading, metric: .dewPoint,
-                                   usesColor: usesColor, compact: tightSpacing, minimal: minimal)
-            CombinedSmallWidgetRow(reading: reading, metric: .temperature,
-                                   usesColor: usesColor, compact: tightSpacing, minimal: minimal)
-
+            ForEach(DayTimelineMetric.widgetOrder(weatherFirst: weatherFirst), id: \.self) { metric in
+                CombinedSmallWidgetRow(reading: reading, metric: metric,
+                                       usesColor: usesColor, compact: tightSpacing, minimal: minimal)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -447,21 +446,26 @@ private struct CombinedSmallWidgetRow: View {
 private struct CombinedAccessoryWidgetContent: View {
     let entry: DewPointWidgetEntry
     let family: WidgetFamily
+    @Environment(\.widgetWeatherFirst) private var weatherFirst
+
+    private var order: [DayTimelineMetric] { DayTimelineMetric.widgetOrder(weatherFirst: weatherFirst) }
 
     var body: some View {
         if let reading = entry.reading {
             switch family {
             case .accessoryInline:
-                Text("Dew \(DewPointFormatters.temperature(reading.dewPoint)) · \(Image(systemName: reading.symbolName)) \(DewPointFormatters.temperature(reading.temperature))")
+                if weatherFirst {
+                    Text("\(Image(systemName: reading.symbolName)) \(DewPointFormatters.temperature(reading.temperature)) · Dew \(DewPointFormatters.temperature(reading.dewPoint))")
+                } else {
+                    Text("Dew \(DewPointFormatters.temperature(reading.dewPoint)) · \(Image(systemName: reading.symbolName)) \(DewPointFormatters.temperature(reading.temperature))")
+                }
             case .accessoryCircular:
                 VStack(spacing: 2) {
-                    CombinedAccessoryValue(reading: reading, metric: .dewPoint)
-                    CombinedAccessoryValue(reading: reading, metric: .temperature)
+                    ForEach(order, id: \.self) { CombinedAccessoryValue(reading: reading, metric: $0) }
                 }
             case .systemSmall:
                 VStack(alignment: .leading, spacing: 12) {
-                    CombinedLockScreenSquareMetric(reading: reading, metric: .dewPoint)
-                    CombinedLockScreenSquareMetric(reading: reading, metric: .temperature)
+                    ForEach(order, id: \.self) { CombinedLockScreenSquareMetric(reading: reading, metric: $0) }
                 }
             default:
                 ViewThatFits(in: .vertical) {
@@ -532,14 +536,15 @@ private struct CombinedAccessoryRectangularContent: View {
     let reading: DewPointReading
     let compact: Bool
     var showsFeelsLike = true
+    @Environment(\.widgetWeatherFirst) private var weatherFirst
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .top, spacing: 10) {
-                LockScreenAccessoryMetric(reading: reading, metric: .dewPoint, compact: compact,
-                                          showsFeelsLike: showsFeelsLike)
-                LockScreenAccessoryMetric(reading: reading, metric: .temperature, compact: compact,
-                                          showsFeelsLike: showsFeelsLike)
+                ForEach(DayTimelineMetric.widgetOrder(weatherFirst: weatherFirst), id: \.self) { metric in
+                    LockScreenAccessoryMetric(reading: reading, metric: metric, compact: compact,
+                                              showsFeelsLike: showsFeelsLike)
+                }
             }
         }
     }

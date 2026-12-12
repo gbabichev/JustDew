@@ -14,5 +14,8 @@ struct JustDewWidgetBundle: WidgetBundle {
         JustDewWidget()
         SavedLocationWeatherWidget()
         SavedLocationCombinedWeatherWidget()
+        #if os(iOS)
+        WeatherFirstLockScreenWidget()
+        #endif
     }
 }
