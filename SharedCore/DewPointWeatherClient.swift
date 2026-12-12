@@ -33,6 +33,12 @@ nonisolated enum DewPointWeatherClient {
                 humidity: current.humidity,
                 weather: currentHour.map { hourlyDetails(for: $0) }
             )
+            let forecastPoints = dailyForecast(
+                from: hourly.forecast,
+                observedAt: current.date,
+                currentPoint: currentForecastPoint,
+                calendar: calendar
+            )
 
             return DewPointReading(
                 location: resolvedLocation,
@@ -43,22 +49,18 @@ nonisolated enum DewPointWeatherClient {
                 symbolName: current.symbolName,
                 observedAt: current.date,
                 fetchedAt: Date(),
-                dailyForecast: dailyForecast(
-                    from: hourly.forecast,
-                    observedAt: current.date,
-                    currentPoint: currentForecastPoint,
-                    calendar: calendar
-                ),
+                dailyForecast: forecastPoints,
                 apparentTemperatureCelsius: current.apparentTemperature.converted(to: .celsius).value,
                 dailyWeather: daily.forecast.filter { forecastRange.contains($0.date) }.map { day in
-                    WeatherForecastDay(
+                    let daytime = DaytimeWeatherSummary(day: day.date, points: forecastPoints, calendar: calendar)
+                    return WeatherForecastDay(
                         date: day.date,
                         lowTemperatureCelsius: day.lowTemperature.converted(to: .celsius).value,
                         highTemperatureCelsius: day.highTemperature.converted(to: .celsius).value,
-                        condition: day.condition.description,
-                        symbolName: day.symbolName,
-                        precipitationChance: day.precipitationChance,
-                        conditionCode: day.condition.rawValue
+                        condition: daytime?.condition ?? day.condition.description,
+                        symbolName: daytime?.symbolName ?? day.symbolName,
+                        precipitationChance: daytime?.precipitationChance ?? day.precipitationChance,
+                        conditionCode: daytime?.conditionCode ?? day.condition.rawValue
                     )
                 },
                 conditionCode: current.condition.rawValue

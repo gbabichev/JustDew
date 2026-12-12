@@ -80,8 +80,9 @@ zsh tools/render-widget-gallery.zsh
 open /tmp/JustDew-widget-gallery/index.html
 ```
 
-This renders 99 images from the actual widget views: three widget types across
-11 compact/standard/roomy size proposals and three data/appearance scenarios.
+This renders 132 images from the actual widget views: three widget types, plus the
+weather-first combined layout, across 11 compact/standard/roomy size proposals and
+three data/appearance scenarios.
 The blue border marks the widget bounds, with overflow deliberately left visible.
 These are visual stress checks with simulated margins, not exact device snapshots;
 use native WidgetKit previews to confirm device-specific scaling and margins.
@@ -101,6 +102,20 @@ xcrun swiftc -module-cache-path /tmp/justdew-layout-module-cache \
 /tmp/justdew-layout-tests
 ```
 
+
+### Daily conditions
+
+Apple's daily condition covers all 24 hours. `SharedCore/DaytimeWeatherSummary.swift`
+instead summarizes 7 AM to 9 PM: rain or snow names a day only when it lasts three
+or more of those hours (storms and freezing precipitation count after one), and the
+precipitation chance is the highest hourly chance in that window. Check it with:
+
+```sh
+xcrun swiftc -parse-as-library SharedCore/DaytimeWeatherSummary.swift \
+  SharedCore/DewPointModels.swift SharedCore/HourlyWeatherForecast.swift \
+  Tests/DaytimeWeatherSummaryTests.swift -o /tmp/justdew-summary-tests
+/tmp/justdew-summary-tests
+```
 
 ## Locations and Widgets
 
