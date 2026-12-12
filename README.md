@@ -37,6 +37,8 @@ JustDew is a small weather utility built around one useful number: dew point. It
 - Plain-language summaries that explain how the air feels
 - Follows your device or per-app language: English, Spanish, Russian, Simplified Chinese, French, German, and Portuguese
 - Hourly rain chance, wind, gusts, and UV details on iPhone, iPad, and Mac
+- Daily conditions based on 7 AM to 9 PM, rather than a full 24 hours
+- Weather or dew point first: drag one card onto the other on iPhone, iPad, or Mac
 - Saved locations with swipeable pages on iPhone and iPad
 - Add, select, and remove cities through the Locations list
 - Dew point, weather, and combo widgets for iPhone and Mac, including Always Dark and saved-location options
@@ -139,7 +141,8 @@ and Mac widget. The Small combo widget continues to omit the timestamp.
 
 Touch and hold a widget and choose **Edit Widget** (or right-click on Mac) to set
 its **Location** to Current Location or a city saved in JustDew, and toggle
-**Always Dark**. New widgets default to Current Location and follow the system
+**Always Dark**. **Dew Point + Weather** also offers **Weather First**. On the iPhone
+Lock Screen, add **Weather + Dew Point** to show weather first. New widgets default to Current Location and follow the system
 appearance. Each widget keeps its own settings when you browse cities in the app.
 System tinting and Lock Screen rendering still control widget presentation.
 
@@ -154,6 +157,13 @@ complication keeps its own selection when you browse other locations in the app.
 Locations are saved separately on each device.
 
 ## Changelog
+
+### 2.2.0
+- Put weather first: touch and hold a weather or dew point card (drag it on Mac) and drop it onto the other to swap them.
+- The Dew Point + Weather widget has a new Weather First option.
+- New weather-first Lock Screen widget on iPhone: Weather + Dew Point.
+- Daily conditions and rain chance now reflect 7 AM to 9 PM, so an overnight shower no longer marks the whole day as rain.
+- A What's New screen after updating.
 
 ### 2.1.1.
 - Fixed widgets timing out and showing an incorrect location permission warning.
