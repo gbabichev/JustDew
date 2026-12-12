@@ -160,7 +160,7 @@ Locations are saved separately on each device.
 ## Changelog
 
 ### 2.2.0
-- Put weather first: touch and hold a weather or dew point card (drag it on Mac) and drop it onto the other to swap them.
+- Arrange your cards: touch and hold any card (drag it on Mac) and drop it onto another to swap the two, such as to put weather first.
 - The Dew Point + Weather widget has a new Weather First option.
 - New weather-first Lock Screen widget on iPhone: Weather + Dew Point.
 - Daily conditions and rain chance now reflect 7 AM to 9 PM, so an overnight shower no longer marks the whole day as rain. A dry day with a possible shower shows a sun, cloud, and rain icon, and chances under 30% are hidden in the daily forecast.

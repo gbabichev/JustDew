@@ -42,7 +42,7 @@ struct DewPointWeatherContent: View {
     let errorMessage: String?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.weatherDashboardViewport) private var viewport
-    @AppStorage(WeatherCardOrder.weatherFirstKey) private var weatherFirst = false
+    @AppStorage(WeatherCardOrder.storageKey) private var storedOrder = ""
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -70,9 +70,12 @@ struct DewPointWeatherContent: View {
                     AdaptiveWeatherDashboard(reading: reading, forecast: forecast)
                 } else {
                     VStack(spacing: layout.accessibilityCardGap) {
-                        ForEach(WeatherCardOrder.metrics(weatherFirst: weatherFirst), id: \.self) { metric in
-                            CurrentMetricCard(reading: reading, today: forecast.days.first?.weather, metric: metric)
-                            WeatherForecastCard(reading: reading, forecast: forecast, metric: metric)
+                        ForEach(WeatherCardOrder.cards(from: storedOrder), id: \.self) { card in
+                            if card.isForecast {
+                                WeatherForecastCard(reading: reading, forecast: forecast, metric: card.metric)
+                            } else {
+                                CurrentMetricCard(reading: reading, today: forecast.days.first?.weather, metric: card.metric)
+                            }
                         }
                     }
                 }
@@ -160,7 +163,7 @@ private struct LandscapeCurrentCard: View {
                                    metric: metric == .dewPoint ? .dewPoint : .temperature)
         }
         .modifier(WeatherDetailsPresentation(reading: metric == .temperature ? reading : nil))
-        .reorderableWeatherCard(metric)
+        .reorderableWeatherCard(.now(metric))
     }
 
     private func temperature(_ value: Double) -> String {
@@ -172,65 +175,72 @@ private struct AdaptiveWeatherDashboard: View {
     let reading: DewPointReading
     let forecast: WeatherDashboardForecast
     @Environment(\.weatherDashboardLayout) private var layout
+    @AppStorage(WeatherCardOrder.storageKey) private var storedOrder = ""
 
-    var body: some View {
-        VStack(spacing: layout.dashboardGap) {
-            DashboardCurrentCards(reading: reading, today: forecast.days.first?.weather)
-            DashboardForecastCards(reading: reading, forecast: forecast)
-        }
-    }
-}
-
-private struct DashboardCurrentCards: View {
-    let reading: DewPointReading
-    let today: WeatherForecastDay?
-    @AppStorage(WeatherCardOrder.weatherFirstKey) private var weatherFirst = false
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: WeatherLayoutPolicy.columnGap) {
-                ForEach(WeatherCardOrder.metrics(weatherFirst: weatherFirst), id: \.self) { metric in
-                    CurrentConditionsStrip(reading: reading, today: today, metric: metric, fillsHeight: true)
-                        .frame(minWidth: WeatherLayoutPolicy.minimumColumnWidth, maxWidth: .infinity)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: WeatherLayoutPolicy.stackedCardGap) {
-                ForEach(WeatherCardOrder.metrics(weatherFirst: weatherFirst), id: \.self) { metric in
-                    CurrentConditionsStrip(reading: reading, today: today, metric: metric)
-                }
-            }
-        }
-    }
-}
-
-private struct DashboardForecastCards: View {
-    let reading: DewPointReading
-    let forecast: WeatherDashboardForecast
-    @Environment(\.weatherDashboardLayout) private var layout
-    @AppStorage(WeatherCardOrder.weatherFirstKey) private var weatherFirst = false
+    private var cards: [WeatherCard] { WeatherCardOrder.cards(from: storedOrder) }
 
     var body: some View {
         if layout.forecastArrangement == .adaptiveColumns {
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: WeatherLayoutPolicy.columnGap) {
-                    ForEach(WeatherCardOrder.metrics(weatherFirst: weatherFirst), id: \.self) { metric in
-                        WeatherForecastCard(reading: reading, forecast: forecast, metric: metric)
-                            .frame(minWidth: WeatherLayoutPolicy.minimumColumnWidth, maxWidth: .infinity)
-                    }
+                sideBySide
+                VStack(spacing: WeatherLayoutPolicy.stackedCardGap) {
+                    ForEach(cards, id: \.self) { card($0) }
                 }
-                stackedCards
             }
         } else {
-            stackedCards
+            VStack(spacing: layout.dashboardGap) {
+                ForEach(WeatherCardOrder.stackedRows(cards), id: \.self) { row in
+                    if row.count == 2 {
+                        ViewThatFits(in: .horizontal) {
+                            pairedRow(row)
+                            VStack(spacing: WeatherLayoutPolicy.stackedCardGap) {
+                                ForEach(row, id: \.self) { card($0) }
+                            }
+                        }
+                    } else {
+                        ForEach(row, id: \.self) { card($0) }
+                    }
+                }
+            }
         }
     }
 
-    private var stackedCards: some View {
-        VStack(spacing: WeatherLayoutPolicy.stackedCardGap) {
-            ForEach(WeatherCardOrder.metrics(weatherFirst: weatherFirst), id: \.self) { metric in
-                WeatherForecastCard(reading: reading, forecast: forecast, metric: metric)
+    @ViewBuilder private var sideBySide: some View {
+        if WeatherCardOrder.rowsMatch(cards) {
+            VStack(spacing: layout.dashboardGap) {
+                pairedRow(Array(cards.prefix(2)))
+                pairedRow(Array(cards.suffix(2)))
             }
+        } else {
+            HStack(alignment: .top, spacing: WeatherLayoutPolicy.columnGap) {
+                ForEach(WeatherCardOrder.columns(cards), id: \.self) { column in
+                    VStack(spacing: layout.dashboardGap) {
+                        ForEach(column, id: \.self) { card($0) }
+                    }
+                    .frame(minWidth: WeatherLayoutPolicy.minimumColumnWidth, maxWidth: .infinity)
+                }
+            }
+        }
+    }
+
+    /// Two "now" cards share a height; forecasts keep their own.
+    private func pairedRow(_ row: [WeatherCard]) -> some View {
+        let isForecast = row.contains(where: \.isForecast)
+        return HStack(alignment: .top, spacing: WeatherLayoutPolicy.columnGap) {
+            ForEach(row, id: \.self) { item in
+                card(item, fillsHeight: !isForecast)
+                    .frame(minWidth: WeatherLayoutPolicy.minimumColumnWidth, maxWidth: .infinity)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: !isForecast)
+    }
+
+    @ViewBuilder private func card(_ card: WeatherCard, fillsHeight: Bool = false) -> some View {
+        if card.isForecast {
+            WeatherForecastCard(reading: reading, forecast: forecast, metric: card.metric)
+        } else {
+            CurrentConditionsStrip(reading: reading, today: forecast.days.first?.weather,
+                                   metric: card.metric, fillsHeight: fillsHeight)
         }
     }
 }
@@ -292,7 +302,7 @@ private struct CurrentConditionsStrip: View {
                                    metric: metric == .dewPoint ? .dewPoint : .temperature)
         }
         .modifier(WeatherDetailsPresentation(reading: metric == .temperature ? reading : nil))
-        .reorderableWeatherCard(metric)
+        .reorderableWeatherCard(.now(metric))
     }
 
     private func temperature(_ value: Double) -> String {
@@ -312,10 +322,10 @@ struct DewPointFoldedWeatherDashboard: View {
     let refresh: @MainActor @Sendable () async -> Void
 
     // Align the current cards initially without linking either pane's scrolling.
-    @State private var currentCardHeights: [WeatherForecastMetric: CGFloat] = [:]
+    @State private var currentCardHeights: [WeatherCard: CGFloat] = [:]
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @AppStorage(WeatherCardOrder.weatherFirstKey) private var weatherFirst = false
+    @AppStorage(WeatherCardOrder.storageKey) private var storedOrder = ""
 
     private var layout: WeatherLayoutPolicy {
         WeatherLayoutPolicy(accessibility: dynamicTypeSize.isAccessibilitySize,
@@ -325,9 +335,12 @@ struct DewPointFoldedWeatherDashboard: View {
     var body: some View {
         // The system split arrangement places each pane in the usable region on
         // its side of the fold, including asymmetric toolbar and sidebar insets.
-        let order = WeatherCardOrder.metrics(weatherFirst: weatherFirst)
+        let cards = WeatherCardOrder.cards(from: storedOrder)
+        let panes = WeatherCardOrder.columns(cards)
+        // Heights only need to agree when both panes start with a "now" card.
+        let alignedCards = cards.prefix(2).contains(where: \.isForecast) ? [] : Array(cards.prefix(2))
         return ArrangementView {
-            FoldedWeatherPane(reading: reading, metric: order[0],
+            FoldedWeatherPane(reading: reading, cards: panes[0], alignedCards: alignedCards, showsAlerts: true,
                               scrollOverflowEdges: axis == .horizontal ? .vertical : .top, currentCardHeights: $currentCardHeights,
                               isLoading: isLoading, errorMessage: errorMessage, refresh: { await refresh() })
                 .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -336,7 +349,7 @@ struct DewPointFoldedWeatherDashboard: View {
                 }
                 .splitArrangementLayoutRatio(0.5)
         } secondary: {
-            FoldedWeatherPane(reading: reading, metric: order[1],
+            FoldedWeatherPane(reading: reading, cards: panes[1], alignedCards: alignedCards, showsAlerts: false,
                               scrollOverflowEdges: axis == .horizontal ? .vertical : .bottom, currentCardHeights: $currentCardHeights,
                               isLoading: isLoading, errorMessage: errorMessage, refresh: { await refresh() })
         }
@@ -354,15 +367,16 @@ struct DewPointFoldedWeatherDashboard: View {
 
 private struct FoldedWeatherPane: View {
     let reading: DewPointReading?
-    let metric: WeatherForecastMetric
+    let cards: [WeatherCard]
+    let alignedCards: [WeatherCard]
+    let showsAlerts: Bool
     let scrollOverflowEdges: Edge.Set
-    @Binding var currentCardHeights: [WeatherForecastMetric: CGFloat]
+    @Binding var currentCardHeights: [WeatherCard: CGFloat]
     let isLoading: Bool
     let errorMessage: String?
     let refresh: @MainActor @Sendable () async -> Void
 
     @State private var position = ScrollPosition(edge: .top)
-    @AppStorage(WeatherCardOrder.weatherFirstKey) private var weatherFirst = false
     @Environment(\.weatherDashboardLayout) private var layout
 
     var body: some View {
@@ -373,12 +387,12 @@ private struct FoldedWeatherPane: View {
                 }
                 if let reading {
                     let forecast = WeatherDashboardForecast(reading: reading)
-                    // One pane is enough; the leading metric's pane is read first.
-                    if metric == WeatherCardOrder.metrics(weatherFirst: weatherFirst).first {
+                    // One pane is enough; the leading pane is read first.
+                    if showsAlerts {
                         WeatherAlertBanner(reading: reading)
                     }
-                    FoldedMetricCards(reading: reading, forecast: forecast, metric: metric,
-                                      currentCardHeights: $currentCardHeights)
+                    FoldedCards(reading: reading, forecast: forecast, cards: cards,
+                                alignedCards: alignedCards, currentCardHeights: $currentCardHeights)
                     WeatherDashboardFooter(reading: reading, isLoading: isLoading)
                 } else if isLoading {
                     ProgressView("Loading weather…")
@@ -405,35 +419,48 @@ private struct FoldedWeatherPane: View {
     }
 }
 
-private struct FoldedMetricCards: View {
+private struct FoldedCards: View {
     let reading: DewPointReading
     let forecast: WeatherDashboardForecast
-    let metric: WeatherForecastMetric
-    @Binding var currentCardHeights: [WeatherForecastMetric: CGFloat]
+    let cards: [WeatherCard]
+    let alignedCards: [WeatherCard]
+    @Binding var currentCardHeights: [WeatherCard: CGFloat]
     @Environment(\.weatherDashboardLayout) private var layout
 
     var body: some View {
         switch layout.foldedArrangement {
         case .columns:
             HStack(alignment: .top, spacing: layout.foldedCardGap) {
-                CurrentMetricCard(reading: reading, today: forecast.days.first?.weather,
-                                        metric: metric, spacing: .compact)
-                    .frame(maxWidth: .infinity)
-                WeatherForecastCard(reading: reading, forecast: forecast, metric: metric)
-                    .frame(maxWidth: .infinity)
+                ForEach(cards, id: \.self) { item in
+                    card(item, spacing: .compact)
+                        .frame(maxWidth: .infinity)
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
         case .matchedStack:
             VStack(spacing: layout.foldedCardGap) {
-                FoldedAlignedCurrentCard(reading: reading, today: forecast.days.first?.weather,
-                                         metric: metric, heights: $currentCardHeights)
-                WeatherForecastCard(reading: reading, forecast: forecast, metric: metric)
+                ForEach(cards, id: \.self) { item in
+                    if item.isForecast {
+                        card(item)
+                    } else {
+                        FoldedAlignedCurrentCard(reading: reading, today: forecast.days.first?.weather, card: item,
+                                                 alignedCards: alignedCards, heights: $currentCardHeights)
+                    }
+                }
             }
         case .accessibleStack:
             VStack(spacing: layout.foldedCardGap) {
-                CurrentMetricCard(reading: reading, today: forecast.days.first?.weather, metric: metric)
-                WeatherForecastCard(reading: reading, forecast: forecast, metric: metric)
+                ForEach(cards, id: \.self) { card($0) }
             }
+        }
+    }
+
+    @ViewBuilder private func card(_ card: WeatherCard, spacing: WeatherLayoutPolicy.CardSpacing? = nil) -> some View {
+        if card.isForecast {
+            WeatherForecastCard(reading: reading, forecast: forecast, metric: card.metric)
+        } else {
+            CurrentMetricCard(reading: reading, today: forecast.days.first?.weather,
+                              metric: card.metric, spacing: spacing)
         }
     }
 }
@@ -441,21 +468,26 @@ private struct FoldedMetricCards: View {
 private struct FoldedAlignedCurrentCard: View {
     let reading: DewPointReading
     let today: WeatherForecastDay?
-    let metric: WeatherForecastMetric
-    @Binding var heights: [WeatherForecastMetric: CGFloat]
+    let card: WeatherCard
+    let alignedCards: [WeatherCard]
+    @Binding var heights: [WeatherCard: CGFloat]
+
+    private var sharedHeight: CGFloat? {
+        alignedCards.contains(card) ? alignedCards.compactMap { heights[$0] }.max() : nil
+    }
 
     var body: some View {
-        LandscapeCurrentCard(reading: reading, today: today, metric: metric)
-            .frame(height: heights.values.max())
+        LandscapeCurrentCard(reading: reading, today: today, metric: card.metric)
+            .frame(height: sharedHeight)
             .background {
                 // Measure the natural size independently of the shared height so
                 // both cards can shrink again after a resize or a text-size change.
-                LandscapeCurrentCard(reading: reading, today: today, metric: metric)
+                LandscapeCurrentCard(reading: reading, today: today, metric: card.metric)
                     .fixedSize(horizontal: false, vertical: true)
                     .hidden()
                     .accessibilityHidden(true)
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
-                        heights[metric] = height
+                        heights[card] = height
                     }
             }
     }
@@ -595,7 +627,7 @@ private struct WeatherNowCard: View {
                 .accessibilityHint("Color shows temperature through the day.")
         }
         .modifier(WeatherDetailsPresentation(reading: reading))
-        .reorderableWeatherCard(.temperature)
+        .reorderableWeatherCard(.weatherNow)
     }
 
     private func temperature(_ value: Double) -> String {
@@ -629,7 +661,7 @@ private struct DewPointNowCard: View {
             DewPointCurrentDayTimelineView(reading: reading)
                 .accessibilityHint("Color shows dew point comfort through the day.")
         }
-        .reorderableWeatherCard(.dewPoint)
+        .reorderableWeatherCard(.dewPointNow)
     }
 }
 
@@ -692,7 +724,7 @@ private struct WeatherForecastCard: View {
                                        description: Text("Refresh to load the latest forecast."))
             }
         }
-        .reorderableWeatherCard(metric)
+        .reorderableWeatherCard(.forecast(metric))
     }
 
     private func forecastRows(_ days: [WeatherDashboardDay], metrics: WeatherLayoutPolicy.ForecastMetrics) -> some View {

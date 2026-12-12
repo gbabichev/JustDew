@@ -66,11 +66,11 @@ private struct WhatsNewView: View {
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .accessibilityAddTraits(.isHeader)
-                    WhatsNewRow(symbol: "arrow.up.arrow.down", title: "Put Weather First") {
+                    WhatsNewRow(symbol: "arrow.up.arrow.down", title: "Arrange Your Cards") {
                         #if os(macOS)
-                        Text("Drag a weather or dew point card onto the other to swap them.")
+                        Text("Drag any card onto another to swap them.")
                         #else
-                        Text("Touch and hold a weather or dew point card, then drag it onto the other to swap them.")
+                        Text("Touch and hold any card, then drag it onto another to swap them.")
                         #endif
                     }
                     WhatsNewRow(symbol: "square.grid.2x2", title: "Widgets Your Way") {
