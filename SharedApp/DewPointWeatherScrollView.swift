@@ -788,8 +788,9 @@ private struct WeatherForecastCondition: View {
                 .font(style == .roomy ? .subheadline : .caption)
                 .modifier(WeatherConditionSymbolStyle(symbolName: weather.symbolName))
                 .frame(width: style == .accessible ? nil : style.symbolWidth)
-            if style != .accessible || weather.precipitationChance > 0 {
-                Text(weather.precipitationChance > 0 ? DewPointFormatters.percent(weather.precipitationChance) : "")
+            let showsChance = DaytimeWeatherSummary.showsChance(weather.precipitationChance)
+            if style != .accessible || showsChance {
+                Text(showsChance ? DewPointFormatters.percent(weather.precipitationChance) : "")
                     .font(style == .roomy ? .caption : .caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

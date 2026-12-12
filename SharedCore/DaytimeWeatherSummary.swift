@@ -10,6 +10,21 @@ nonisolated struct DaytimeWeatherSummary: Equatable, Sendable {
     static let minimumWetHours = 3
     /// With fewer hourly samples than this, keep Apple's daily summary.
     static let minimumSampledHours = 10
+    /// Rain chances below this are not worth showing next to a day.
+    static let minimumShownChance = 0.3
+
+    /// Compares the whole percent the user would read, so 29.6% counts as 30%.
+    static func showsChance(_ chance: Double) -> Bool {
+        (chance * 100).rounded() >= (minimumShownChance * 100).rounded()
+    }
+
+    /// A dry day with a real chance of a shower gets a mixed icon, so a percentage never sits beside a plain sun.
+    static func daySymbol(_ symbolName: String, conditionCode: String,
+                          precipitationChance: Double, isSnow: Bool) -> String {
+        guard showsChance(precipitationChance),
+              let code = WeatherCondition(rawValue: conditionCode), !wet.contains(code) else { return symbolName }
+        return isSnow ? "cloud.snow" : "cloud.sun.rain"
+    }
 
     let condition: String
     let conditionCode: String

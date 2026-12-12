@@ -55,14 +55,19 @@ nonisolated enum DewPointWeatherClient {
                 apparentTemperatureCelsius: current.apparentTemperature.converted(to: .celsius).value,
                 dailyWeather: daily.forecast.filter { forecastRange.contains($0.date) }.map { day in
                     let daytime = DaytimeWeatherSummary(day: day.date, points: forecastPoints, calendar: calendar)
+                    let conditionCode = daytime?.conditionCode ?? day.condition.rawValue
+                    let precipitationChance = daytime?.precipitationChance ?? day.precipitationChance
                     return WeatherForecastDay(
                         date: day.date,
                         lowTemperatureCelsius: day.lowTemperature.converted(to: .celsius).value,
                         highTemperatureCelsius: day.highTemperature.converted(to: .celsius).value,
                         condition: daytime?.condition ?? day.condition.description,
-                        symbolName: daytime?.symbolName ?? day.symbolName,
-                        precipitationChance: daytime?.precipitationChance ?? day.precipitationChance,
-                        conditionCode: daytime?.conditionCode ?? day.condition.rawValue
+                        symbolName: DaytimeWeatherSummary.daySymbol(daytime?.symbolName ?? day.symbolName,
+                                                                    conditionCode: conditionCode,
+                                                                    precipitationChance: precipitationChance,
+                                                                    isSnow: day.precipitation == .snow),
+                        precipitationChance: precipitationChance,
+                        conditionCode: conditionCode
                     )
                 },
                 conditionCode: current.condition.rawValue,

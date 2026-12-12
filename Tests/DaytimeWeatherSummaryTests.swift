@@ -40,6 +40,14 @@ struct DaytimeWeatherSummaryTests {
         precondition(evening.symbolName == "cloud.sun.rain")
 
         precondition(summary([:], hours: 0..<12) == nil, "Too little data keeps Apple's summary")
+        func symbol(_ code: String, _ chance: Double, snow: Bool = false) -> String {
+            DaytimeWeatherSummary.daySymbol("sun.max", conditionCode: code, precipitationChance: chance, isSnow: snow)
+        }
+        precondition(symbol("clear", 0.07) == "sun.max", "A slight chance stays a plain sun")
+        precondition(symbol("clear", 0.4) == "cloud.sun.rain")
+        precondition(symbol("clear", 0.296) == "cloud.sun.rain", "Matches the 30% the user would read")
+        precondition(symbol("clear", 0.4, snow: true) == "cloud.snow")
+        precondition(symbol("rain", 0.9) == "sun.max", "Wet days keep their own icon")
         print("DaytimeWeatherSummary tests passed")
     }
 }
