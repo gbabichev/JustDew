@@ -16,12 +16,14 @@ nonisolated enum DewPointWeatherClient {
             }
             let requestDate = Date()
             let forecastRange = DewPointConfiguration.forecastDateRange(for: requestDate, calendar: calendar)
-            let (current, hourly, daily) = try await WeatherService.shared.weather(
+            let (current, hourly, daily, alerts) = try await WeatherService.shared.weather(
                 for: location.clLocation,
                 including: .current,
                 // Include earlier hours today so both timelines can show the full local day.
                 .hourly(startDate: forecastRange.lowerBound, endDate: forecastRange.upperBound),
-                .daily(startDate: forecastRange.lowerBound, endDate: forecastRange.upperBound)
+                .daily(startDate: forecastRange.lowerBound, endDate: forecastRange.upperBound),
+                // Nil where the country has no alert coverage.
+                .alerts
             )
             let currentHour = hourly.forecast.first {
                 $0.date <= current.date && current.date < $0.date.addingTimeInterval(3_600)
@@ -63,7 +65,11 @@ nonisolated enum DewPointWeatherClient {
                         conditionCode: daytime?.conditionCode ?? day.condition.rawValue
                     )
                 },
-                conditionCode: current.condition.rawValue
+                conditionCode: current.condition.rawValue,
+                alerts: alerts?.map {
+                    DewPointWeatherAlert(summary: $0.summary, source: $0.source,
+                                         severity: $0.severity.rawValue, detailsURL: $0.detailsURL)
+                }
             )
         } catch {
             if error.isWeatherKitAuthenticationFailure {

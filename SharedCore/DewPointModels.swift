@@ -99,6 +99,16 @@ struct DewPointReading: Codable, Equatable, Sendable {
     var apparentTemperatureCelsius: Double? = nil
     var dailyWeather: [WeatherForecastDay]? = nil
     var conditionCode: String? = nil
+    var alerts: [DewPointWeatherAlert]? = nil
+
+    /// WeatherKit gives alerts no end time, so stop showing them once the reading is this old.
+    static let alertLifetime: TimeInterval = 3 * 3_600
+
+    /// Alerts worth showing, most severe first.
+    func activeAlerts(at date: Date = .now) -> [DewPointWeatherAlert] {
+        guard date.timeIntervalSince(fetchedAt) < Self.alertLifetime else { return [] }
+        return (alerts ?? []).sorted { $0.severityRank > $1.severityRank }
+    }
 
     var localizedCondition: String {
         conditionCode.flatMap { WeatherCondition(rawValue: $0) }?.description ?? condition
@@ -139,6 +149,18 @@ struct DewPointReading: Codable, Equatable, Sendable {
 
     var dailyForecastPoints: [DewPointForecastPoint] {
         dailyForecast ?? []
+    }
+}
+
+/// An official alert. The headline and agency come from the issuer; the full text lives at `detailsURL`.
+struct DewPointWeatherAlert: Codable, Equatable, Sendable {
+    var summary: String
+    var source: String
+    var severity: String
+    var detailsURL: URL
+
+    var severityRank: Int {
+        ["minor": 1, "moderate": 2, "severe": 3, "extreme": 4][severity] ?? 0
     }
 }
 

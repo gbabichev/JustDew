@@ -65,6 +65,7 @@ struct DewPointWeatherContent: View {
             }
             if let reading {
                 let forecast = WeatherDashboardForecast(reading: reading)
+                WeatherAlertBanner(reading: reading)
                 if !layout.accessibility {
                     AdaptiveWeatherDashboard(reading: reading, forecast: forecast)
                 } else {
@@ -361,6 +362,7 @@ private struct FoldedWeatherPane: View {
     let refresh: @MainActor @Sendable () async -> Void
 
     @State private var position = ScrollPosition(edge: .top)
+    @AppStorage(WeatherCardOrder.weatherFirstKey) private var weatherFirst = false
     @Environment(\.weatherDashboardLayout) private var layout
 
     var body: some View {
@@ -371,6 +373,10 @@ private struct FoldedWeatherPane: View {
                 }
                 if let reading {
                     let forecast = WeatherDashboardForecast(reading: reading)
+                    // One pane is enough; the leading metric's pane is read first.
+                    if metric == WeatherCardOrder.metrics(weatherFirst: weatherFirst).first {
+                        WeatherAlertBanner(reading: reading)
+                    }
                     FoldedMetricCards(reading: reading, forecast: forecast, metric: metric,
                                       currentCardHeights: $currentCardHeights)
                     WeatherDashboardFooter(reading: reading, isLoading: isLoading)

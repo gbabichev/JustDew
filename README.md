@@ -38,6 +38,7 @@ JustDew is a small weather utility built around one useful number: dew point. It
 - Follows your device or per-app language: English, Spanish, Russian, Simplified Chinese, French, German, and Portuguese
 - Hourly rain chance, wind, gusts, and UV details on iPhone, iPad, and Mac
 - Daily conditions based on 7 AM to 9 PM, rather than a full 24 hours
+- Official weather alerts, where Apple Weather provides them
 - Weather or dew point first: drag one card onto the other on iPhone, iPad, or Mac
 - Saved locations with swipeable pages on iPhone and iPad
 - Add, select, and remove cities through the Locations list
@@ -163,6 +164,7 @@ Locations are saved separately on each device.
 - The Dew Point + Weather widget has a new Weather First option.
 - New weather-first Lock Screen widget on iPhone: Weather + Dew Point.
 - Daily conditions and rain chance now reflect 7 AM to 9 PM, so an overnight shower no longer marks the whole day as rain.
+- A banner for official weather alerts on iPhone, iPad, and Mac, linking to the details.
 - A What's New screen after updating.
 
 ### 2.1.1.

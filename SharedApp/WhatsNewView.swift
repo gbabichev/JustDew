@@ -38,15 +38,17 @@ struct WhatsNewPresentation: ViewModifier {
 }
 
 #if DEBUG
-/// Reopens the overlay on demand. Debug builds only.
+/// Opens things that otherwise wait on an update or a real event. Debug builds only.
 struct WhatsNewDebugButton: View {
     @Environment(\.whatsNewPresented) private var isPresented
+    @AppStorage(WeatherAlertSample.key) private var showsSampleAlert = false
 
     var body: some View {
-        Button {
-            isPresented?.wrappedValue = true
+        Menu {
+            Button(String("Show What's New")) { isPresented?.wrappedValue = true }
+            Toggle(String("Sample Weather Alert"), isOn: $showsSampleAlert)
         } label: {
-            Label(String("Show What's New (Debug)"), systemImage: "ladybug")
+            Label(String("Debug"), systemImage: "ladybug")
         }
     }
 }
@@ -81,6 +83,9 @@ private struct WhatsNewView: View {
                     WhatsNewRow(symbol: "cloud.sun", title: "Truer Daily Forecasts") {
                         Text("Each day now reflects 7 AM to 9 PM, so an overnight shower no longer marks the whole day as rain.")
                     }
+                    WhatsNewRow(symbol: "exclamationmark.triangle", title: "Weather Alerts") {
+                        Text("When an official alert is issued for your location, a banner links to the details.")
+                    }
                 }
                 .padding(28)
             }
@@ -98,7 +103,7 @@ private struct WhatsNewView: View {
             .padding(.vertical, 16)
         }
         #if os(macOS)
-        .frame(width: 440, height: 480)
+        .frame(width: 440, height: 560)
         #endif
     }
 }
